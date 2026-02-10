@@ -1,0 +1,167 @@
+# Todo App API Contracts
+
+## Architecture Components (Based on SP.PLAN)
+
+### Domain Model: Task Entity
+- **Location**: `src/models/task.py`
+- **Purpose**: Represents a single todo item in the system
+
+### Service Layer: TodoService
+- **Location**: `src/services/todo_service.py`
+- **Purpose**: Implements business logic for task operations
+- **Responsible for**: task creation, updates, deletion, completion toggling
+
+### CLI Layer: Main CLI Handler
+- **Location**: `src/cli/main.py`
+- **Purpose**: Handles user input/output and delegates to services
+
+## Service Layer Interface
+
+### TodoService (as specified in SP.PLAN architecture sketch)
+
+#### Methods
+
+```python
+def add_task(title: str, description: str = "") -> Task:
+    """
+    Creates a new task with the given title and description.
+
+    Args:
+        title (str): The task title (required, non-empty, max 200 chars)
+        description (str): The task description (optional, max 1000 chars)
+
+    Returns:
+        Task: The created task object with auto-generated sequential ID (starting from 1) and default incomplete status
+
+    Raises:
+        ValueError: If title is empty or exceeds length limits
+    """
+
+def get_task(task_id: int) -> Task:
+    """
+    Retrieves a task by its ID.
+
+    Args:
+        task_id (int): The unique identifier of the task (sequential integer starting from 1)
+
+    Returns:
+        Task: The task object corresponding to the ID
+
+    Raises:
+        KeyError: If no task exists with the given ID
+    """
+
+def get_all_tasks() -> List[Task]:
+    """
+    Retrieves all tasks in the system.
+
+    Returns:
+        List[Task]: A list of all task objects, in order of creation
+    """
+
+def update_task(task_id: int, title: str = None, description: str = None) -> Task:
+    """
+    Updates the title and/or description of an existing task.
+
+    Args:
+        task_id (int): The unique identifier of the task to update (sequential integer)
+        title (str, optional): New title for the task (if provided, max 200 chars)
+        description (str, optional): New description for the task (if provided, max 1000 chars)
+
+    Returns:
+        Task: The updated task object
+
+    Raises:
+        KeyError: If no task exists with the given ID
+        ValueError: If title exceeds length limits
+    """
+
+def delete_task(task_id: int) -> bool:
+    """
+    Deletes a task by its ID.
+
+    Args:
+        task_id (int): The unique identifier of the task to delete (sequential integer)
+
+    Returns:
+        bool: True if the task was successfully deleted, False otherwise
+
+    Raises:
+        KeyError: If no task exists with the given ID
+    """
+
+def mark_task_completed(task_id: int, completed: bool = True) -> Task:
+    """
+    Marks a task as completed or incomplete.
+
+    Args:
+        task_id (int): The unique identifier of the task to update (sequential integer)
+        completed (bool): Whether the task should be marked as completed (default True)
+
+    Returns:
+        Task: The updated task object with new completion status
+
+    Raises:
+        KeyError: If no task exists with the given ID
+    """
+```
+
+## Task Model Contract (Domain Model Component)
+
+```python
+class Task:
+    """
+    Represents a single todo item in the system (Domain Model component per SP.PLAN).
+    """
+
+    def __init__(self, id: int, title: str, description: str = "", completed: bool = False):
+        """
+        Initializes a new Task instance.
+
+        Args:
+            id (int): Unique identifier for the task (auto-generated sequential integer starting from 1 in service)
+            title (str): Required title of the task (1-200 characters)
+            description (str): Optional description of the task (max 1000 characters)
+            completed (bool): Completion status (defaults to False)
+
+        Raises:
+            ValueError: If title is empty or exceeds length limits
+        """
+
+    id: int          # Unique identifier (sequential integer starting from 1)
+    title: str       # Task title (required, 1-200 characters)
+    description: str # Task description (optional, max 1000 characters)
+    completed: bool  # Completion status (default: False)
+```
+
+## CLI Layer Contract
+
+```python
+class TodoCLI:
+    """
+    Handles user input/output and delegates all business logic to TodoService (per SP.PLAN architecture).
+    Provides user-friendly error messages without technical details (per clarifications).
+    """
+
+    def __init__(self, todo_service: TodoService):
+        """
+        Initializes the CLI with a TodoService instance.
+        """
+
+    def run(self):
+        """
+        Starts the interactive CLI loop.
+        """
+
+    def add_task_interactive(self):
+        """
+        Interactive method to add a task via user input.
+        """
+
+    def list_tasks_interactive(self):
+        """
+        Interactive method to list all tasks with clear status indicators.
+        """
+
+    # Other interactive methods for update, delete, mark complete, etc.
+```
